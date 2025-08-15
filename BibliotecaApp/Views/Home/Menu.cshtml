@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Menú Principal";
+}
+
+<div class="user-welcome">
+    <h2>¡Bienvenido, @Context.Session.GetString("UserName")!</h2>
+    <p>Sistema de Gestión de Biblioteca</p>
+</div>
+
+<div class="row text-center">
+    <div class="col-md-3 mb-4">
+        <a href="@Url.Action("BibliotecaVirtual", "Home")" class="btn btn-custom btn-lg w-100 p-4">
+            <div class="fs-1">📖</div>
+            <div>Biblioteca Virtual</div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-4">
+        <a href="@Url.Action("BibliotecaFisica", "Home")" class="btn btn-custom btn-lg w-100 p-4">
+            <div class="fs-1">🏢</div>
+            <div>Biblioteca Física</div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-4">
+        <a href="@Url.Action("Prestamos", "Home")" class="btn btn-custom btn-lg w-100 p-4">
+            <div class="fs-1">📋</div>
+            <div>Mis Préstamos</div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-4">
+        <a href="@Url.Action("Logout", "Home")" class="btn btn-outline-danger btn-lg w-100 p-4">
+            <div class="fs-1">🚪</div>
+            <div>Cerrar Sesión</div>
+        </a>
+    </div>
+</div>

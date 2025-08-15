@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Mis Préstamos";
+}
+
+<h2>📋 Gestión de Préstamos</h2>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Libro</th>
+                <th>Autor</th>
+                <th>Fecha Préstamo</th>
+                <th>Fecha Vencimiento</th>
+                <th>Tipo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="prestamosTableBody">
+            <!-- Los préstamos se cargarán aquí dinámicamente -->
+        </tbody>
+    </table>
+</div>
+
+<div id="prestamosMessage" class="mt-3"></div>
+
+<div class="text-center mt-4">
+    <a href="@Url.Action("Menu", "Home")" class="btn btn-outline-secondary">🏠 Volver al Menú</a>
+</div>
+
+<script>
+    async function loadPrestamos() {
+        try {
+            const response = await fetch('/Home/MisPrestamos');
+            const prestamos = await response.json();
+
+            const tbody = document.getElementById('prestamosTableBody');
+
+            if (prestamos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">No tienes préstamos activos</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = prestamos.map(prestamo => `
+                <tr>
+                    <td>${prestamo.bookTitle}</td>
+                    <td>${prestamo.bookAuthor}</td>
+                    <td>${new Date(prestamo.fechaPrestamo).toLocaleDateString()}</td>
+                    <td>${new Date(prestamo.fechaVencimiento).toLocaleDateString()}</td>
+                    <td>
+                        <span class="badge bg-${prestamo.tipoLibro === 'virtual' ? 'info' : 'warning'}">
+                            ${prestamo.tipoLibro === 'virtual' ? 'Virtual' : 'Físico'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm" onclick="devolverLibro(${prestamo.id})">
+                            📤 Devolver
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (error) {
+            console.error('Error al cargar préstamos:', error);
+        }
+    }
+
+    async function devolverLibro(prestamoId) {
+        if (!confirm('¿Está seguro de que desea devolver este libro?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/Home/DevolverLibro/${prestamoId}`, {
+                method: 'POST'
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                document.getElementById('prestamosMessage').innerHTML =
+                    '<div class="alert alert-success">' + result.message + '</div>';
+                loadPrestamos();
+
+                setTimeout(() => {
+                    document.getElementById('prestamosMessage').innerHTML = '';
+                }, 3000);
+            } else {
+                document.getElementById('prestamosMessage').innerHTML =
+                    '<div class="alert alert-danger">' + result.message + '</div>';
+            }
+        } catch (error) {
+            document.getElementById('prestamosMessage').innerHTML =
+                '<div class="alert alert-danger">Error al devolver el libro</div>';
+        }
+    }
+
+    // Cargar préstamos al iniciar
+    document.addEventListener('DOMContentLoaded', function() {
+        loadPrestamos();
+    });
+</script>

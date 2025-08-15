@@ -1,0 +1,91 @@
+﻿@{
+    ViewData["Title"] = "Biblioteca Virtual";
+}
+
+<h2>📖 Biblioteca Virtual</h2>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <input type="text" id="searchInput" class="form-control" placeholder="Buscar libros virtuales...">
+    </div>
+    <div class="col-md-4">
+        <button class="btn btn-custom w-100" onclick="searchBooks()">🔍 Buscar</button>
+    </div>
+</div>
+
+<div id="booksContainer" class="row">
+    <!-- Los libros se cargarán aquí dinámicamente -->
+</div>
+
+<div class="text-center mt-4">
+    <a href="@Url.Action("Menu", "Home")" class="btn btn-outline-secondary">🏠 Volver al Menú</a>
+</div>
+
+<script>
+    async function loadVirtualBooks(search = '') {
+        try {
+            const response = await fetch(`/Home/LibrosVirtuales?search=${encodeURIComponent(search)}`);
+            const books = await response.json();
+
+            const container = document.getElementById('booksContainer');
+            container.innerHTML = books.map(book => `
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${book.title}</h5>
+                            <p class="card-text">
+                                <strong>Autor:</strong> ${book.author}<br>
+                                <strong>Género:</strong> ${book.genre}<br>
+                                <strong>Formato:</strong> ${book.format}
+                            </p>
+                            <div class="mb-3">
+                                <span class="status-${book.available ? 'disponible' : 'prestado'}">
+                                    ${book.available ? '✅ Disponible' : '❌ No Disponible'}
+                                </span>
+                            </div>
+                            ${book.available ?
+                                `<button class="btn btn-custom w-100" onclick="prestarLibro(${book.id}, 'virtual')">📖 Prestar</button>` :
+                                ''
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Error al cargar libros:', error);
+        }
+    }
+
+    function searchBooks() {
+        const searchTerm = document.getElementById('searchInput').value;
+        loadVirtualBooks(searchTerm);
+    }
+
+    async function prestarLibro(bookId, tipo) {
+        try {
+            const response = await fetch('/Home/PrestarLibro', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ bookId, tipo })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('Libro prestado exitosamente');
+                loadVirtualBooks();
+            } else {
+                alert(result.message);
+            }
+        } catch (error) {
+            alert('Error al prestar el libro');
+        }
+    }
+
+    // Cargar libros al iniciar
+    document.addEventListener('DOMContentLoaded', function() {
+        loadVirtualBooks();
+    });
+</script>
